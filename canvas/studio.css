@@ -1,0 +1,241 @@
+:root {
+  color-scheme: dark;
+  --base: #1b1c21;
+  --panel: #212228;
+  --deep: #17181e;
+  --line: #373840;
+  --raised: #303139;
+  --text: #eeeef5;
+  --soft: #cbccd5;
+  --muted: #9ea0ae;
+  --accent: #c9b8ff;
+  --selected: #403a56;
+  --side: clamp(286px, 22vw, 350px);
+  font: 13px/1.5 "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--base);
+  color: var(--text);
+  user-select: none;
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #494a55 transparent; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+button, input, a { font: inherit; color: inherit; }
+button, a { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 7px; text-decoration: none; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: none; height: 32px; cursor: pointer; white-space: nowrap; }
+button { transition: color .13s, background-color .13s, border-color .13s; }
+button:hover:not(:disabled), a:hover { background: var(--raised); color: white; }
+button:disabled, .disabled { opacity: .38; cursor: default; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+button[aria-pressed=true], button[aria-pressed=true]:hover:not(:disabled) { color: var(--accent); background: var(--selected); }
+button.primary { color: #281d40; background: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #d9ceff; color: #241837; }
+button.outline { border-color: #44454f; }
+button.icon { width: 32px; padding: 0; color: var(--soft); }
+h1, h2, p { margin: 0; }
+h2 { display: flex; align-items: center; font-size: 14px; gap: 9px; font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 5px 2px; }
+.glyph { width: 17px; height: 17px; display: block; flex: none; }
+.sep { height: 18px; width: 1px; flex: none; background: var(--line); }
+.spacer { flex: 1; }
+[hidden] { display: none !important; }
+header, .history, .filebar, footer, .panelhead, .selection, .row, .property, .actions { display: flex; align-items: center; }
+header { height: 60px; padding: 0 18px; gap: 14px; border-bottom: 1px solid var(--line); flex: none; }
+.brand { padding: 0; height: 40px; gap: 8px; }
+.brand:hover:not(:disabled) { background: transparent; color: var(--accent); }
+.brand strong { font: 650 19px/1 "Segoe UI", sans-serif; letter-spacing: -.65px; }
+.brand span { color: var(--muted); margin: 2px 0 0; }
+.brand .glyph, #views .glyph:last-child { width: 14px; color: var(--muted); }
+header > .sep { height: 22px; }
+#projectName { flex: 0 1 auto; min-width: 0; padding: 0 5px; max-width: 28vw; color: var(--soft); }
+#projectName span, #modelLabel span, .row .name, #context { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#projectName .glyph { width: 14px; visibility: hidden; color: var(--muted); }
+#projectName:hover .glyph { visibility: visible; }
+#projectName b { height: 6px; width: 6px; flex: none; border-radius: 50%; background: var(--accent); }
+.history { gap: 3px; }
+.filebar { gap: 6px; }
+.filebar button { height: 34px; }
+.filebar .outline { margin: 0 3px 0 6px; }
+.filebar .primary { padding: 0 14px; }
+.menu, .float { position: absolute; padding: 4px; background: #1d1e25f2; border: 1px solid #ffffff18; border-radius: 9px; box-shadow: 0 2px 6px #0002, 0 8px 22px #0001; }
+.menu { z-index: 9; min-width: 136px; background: #25262e; box-shadow: 0 12px 33px #0004; }
+.menu button, .menu a { width: 100%; height: 34px; justify-content: flex-start; gap: 10px; }
+.menu button:hover:not(:disabled), .menu a:hover { background: #3d394b; }
+.menu .glyph { width: 16px; color: var(--soft); }
+.menu kbd, .menu a .glyph:last-child { margin-left: auto; }
+#files { left: 14px; top: 52px; min-width: 229px; }
+main { display: flex; position: relative; min-height: 0; flex: 1; }
+.viewport { flex: 1; min-width: 0; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at center, #32343f, #23252e); }
+#stage { position: absolute; inset: 0; touch-action: none; outline: none; }
+#stage canvas { display: block; }
+.float { display: flex; align-items: center; }
+.float .sep, .float hr { background: #ffffff20; }
+.viewbar { top: 18px; left: 18px; padding: 3px; gap: 3px; }
+#views { font-size: 12px; padding: 0 7px; min-width: 104px; }
+#showThickness { font-size: 12px; padding: 0 8px; gap: 6px; }
+#showThickness[aria-pressed=true] { background: transparent; color: var(--soft); }
+#showThickness:hover { background: var(--raised); }
+#showThickness span { border-radius: 3px; border: 1px solid var(--muted); }
+#showThickness .glyph { width: 12px; height: 12px; stroke-width: 3; color: #2b2241; }
+#showThickness[aria-pressed=true] span { background: var(--accent); border-color: var(--accent); }
+#showThickness[aria-pressed=false] .glyph { visibility: hidden; }
+#angles { top: 64px; left: 18px; }
+.tools { left: 18px; top: 82px; flex-direction: column; gap: 5px; padding: 5px; }
+.tools button { width: 36px; height: 36px; }
+.tools .glyph { width: 20px; height: 20px; }
+.tools hr { width: 22px; height: 1px; border: 0; margin: 3px 0; }
+.tools [data-mode][aria-pressed=true], .tools [data-mode][aria-pressed=true]:hover:not(:disabled) { background: var(--accent); color: #29203c; }
+.tools [data-switch][aria-pressed=true], .modelbar [aria-pressed=true] { background: #393649; color: var(--accent); }
+#compass { position: absolute; right: 15px; top: 13px; width: 94px; height: 94px; pointer-events: none; }
+#compass g { pointer-events: all; cursor: pointer; }
+#compass g:hover circle { stroke: white; stroke-width: 2; }
+#compass text { fill: #202026; font: 700 11px "Segoe UI",sans-serif; text-anchor: middle; }
+#showPanel { right: 16px; top: 18px; height: 36px; width: 36px; }
+.viewport:has(#showPanel:not([hidden])) #compass { right: 60px; }
+.modelbar { bottom: 18px; left: 18px; gap: 3px; padding: 3px; max-width: calc(100% - 100px); }
+#modelLabel { max-width: min(28vw,250px); min-width: 0; flex: 0 1 auto; font-size: 12px; color: var(--soft); }
+#zoom { position: absolute; bottom: 26px; right: 22px; color: #b4b7c7; font-size: 12px; pointer-events: none; }
+#welcome { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+#welcome > .glyph { color: #cdbfff; width: 46px; height: 46px; stroke-width: .95px; margin: 0 0 18px; }
+#welcome h1 { font-size: 18px; font-weight: 550; }
+#welcome p { margin: 4px 0 18px; color: var(--muted); font: 12px/1.5 "Segoe UI",sans-serif; letter-spacing: .1em; }
+#welcome button { pointer-events: auto; }
+#browse { border-color: #bab3d459; background: #373746; padding: 0 24px; }
+#freeDraw { font-size: 12px; margin: 7px 0 0; color: var(--accent); gap: 2px; }
+#freeDraw .glyph { width: 14px; }
+#notice { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); min-width: max-content; max-width: 90%; padding: 9px 16px; background: #16171def; border-radius: 8px; box-shadow: 0 4px 16px #0003; pointer-events: none; }
+#drop, #loading { position: absolute; inset: 12px; display: grid; place-items: center; background: #28233ee6; border: 1px dashed #c4abff; border-radius: 14px; color: var(--accent); font-size: 17px; pointer-events: none; }
+#loading { inset: 0; z-index: 15; background: #16171ed9; border: none; border-radius: 0; font-size: 14px; pointer-events: auto; }
+aside { display: flex; flex: none; width: min(var(--side), 92vw); flex-direction: column; overflow: auto; background: var(--panel); border-left: 1px solid var(--line); }
+.layers { flex: 1; min-height: 200px; display: flex; flex-direction: column; }
+.panelhead { padding: 0 11px 0 18px; gap: 5px; height: 54px; border-bottom: 1px solid var(--line); flex: none; }
+.panelhead h2 .glyph, #brushHeading .glyph:first-child { color: #d4d4df; }
+.panelhead .sep { margin: 0 2px 0 7px; }
+#layerCount { color: var(--muted); margin-left: 1px; font-size: 12px; }
+#addPiece { height: 28px; font-size: 12px; padding: 0 8px; gap: 3px; }
+#addPiece .glyph { width: 15px; }
+#tree { min-height: 0; flex: 1; padding: 7px 8px; overflow: auto; }
+.row { position: relative; min-height: 34px; padding: 1px 4px; border-radius: 5px; color: var(--soft); cursor: pointer; }
+.row:hover { background: #2b2c34; }
+.row.active { background: var(--selected); color: #e6ddff; }
+.row.active::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 3px; background: var(--accent); }
+.row.dim .name, .row.dim .counter, .row.dim .swatch, .row.empty .glyph { opacity: .52; }
+.row button { height: 25px; width: 25px; border-radius: 4px; padding: 0; color: var(--muted); }
+.row button:hover:not(:disabled) { background: #ffffff15; }
+.row .glyph { height: 15.5px; width: 15.5px; }
+.row .toggle { width: 22px; }
+.toggle .glyph { width: 14px; }
+.row .name { flex: 1; min-width: 0; padding: 0 5px 0 8px; text-align: left; }
+.row .counter { margin: 0 8px 0 3px; color: var(--muted); font-size: 11px; }
+.row.active .counter, .row.active button { color: #cebdf9; }
+.row.layer { color: var(--text); font-weight: 550; min-height: 37px; }
+.row.layer:not(:first-child) { margin-top: 3px; }
+.swatch { width: 11px; height: 11px; margin: 0 2px; background: var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 1px #ffffff30; }
+.row.piece { padding-left: 21px; }
+.row.piece > .glyph, .row.edge > .glyph { color: var(--ink); }
+.row.edge { padding-left: 61px; font-size: 12px; min-height: 31px; }
+.row.edge::after { content: ""; position: absolute; left: 32px; top: 0; height: 100%; width: 14px; background: linear-gradient(#ffffff16,#ffffff16) 0 0 / 1px 100% no-repeat,linear-gradient(#ffffff16,#ffffff16) 0 50% / 100% 1px no-repeat; }
+.row.edge.last::after { background-size: 1px 50%, 100% 1px; }
+.row.empty { color: var(--muted); }
+.row:not(:hover) button[data-act=unlock] { opacity: .42; }
+/* 图层多时在可用高度中均分各行。展开很长的片列表时保留点击区域，允许滚动。 */
+.dense #tree { display: flex; flex-direction: column; padding-block: 5px; }
+.dense #tree .row { min-height: 23px; max-height: 34px; flex: 1 0 23px; margin: 0; }
+.dense #tree .row button { height: 100%; max-height: 24px; }
+.dense .row.layer { font-weight: 500; }
+.row button[data-act=lock] { color: #dfbf9c; }
+.selection { padding: 0 12px 0 16px; height: 43px; flex: none; border-top: 1px solid var(--line); }
+#colorLabel { display: flex; align-items: center; gap: 8px; color: var(--soft); cursor: pointer; font: 12px/1.5 "Segoe UI",sans-serif; letter-spacing: .035em; }
+#colorLabel .glyph { width: 13px; color: var(--muted); }
+#layerColor { width: 19px; height: 19px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; cursor: pointer; }
+#layerColor::-webkit-color-swatch-wrapper { padding: 0; }
+#layerColor::-webkit-color-swatch { border: 0; }
+#remove:hover:not(:disabled) { color: #ff989f; }
+.brush { border-top: 1px solid var(--line); flex: none; }
+#brushHeading { display: flex; width: 100%; height: 47px; border-radius: 0; padding: 0 18px; gap: 8px; font-size: 14px; font-weight: 600; }
+#brushHeading .glyph:last-child { color: var(--muted); width: 15px; }
+#brushHeading[aria-expanded=false] .glyph:last-child { transform: rotate(-90deg); }
+#settings { padding: 0 18px 18px; display: grid; gap: 13px; }
+.seg { display: flex; background: var(--deep); border-radius: 7px; padding: 3px; gap: 3px; }
+.seg button { font-size: 12px; height: 28px; gap: 4px; padding: 0 3px; flex: 1; min-width: 0; border-radius: 5px; color: #b8bbc9; }
+.seg button[aria-pressed=true] { color: #ded3ff; background: #46405c; }
+.seg button.completed::before { content: ""; height: 4px; width: 4px; border-radius: 50%; background: var(--accent); }
+.property { gap: 12px; color: var(--soft); font-size: 12px; min-height: 26px; }
+.property > span:first-child { flex: none; width: 38px; }
+.property .seg { flex: 1; }
+.property .seg button { height: 25px; }
+input[type=range] { flex: 1; min-width: 0; width: 50px; margin: 0; height: 20px; cursor: pointer; appearance: none; background: transparent; accent-color: var(--accent); }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, #b6a3eb var(--fill), #44454f var(--fill)); }
+input[type=range]::-webkit-slider-thumb { width: 12px; height: 12px; border-radius: 50%; margin: -4.5px 0 0; appearance: none; background: #e1d6ff; }
+.number { display: flex; align-items: center; padding: 0 5px; width: 64px; height: 26px; flex: none; border-radius: 5px; background: #191a20; border: 1px solid var(--line); color: var(--muted); font: 11px "Segoe UI",sans-serif; }
+.number:focus-within { border-color: var(--accent); }
+.number input { width: 0; flex: 1; text-align: right; background: none; border: none; outline: none; padding: 0 6px 0 0; font-size: 12px; color: var(--text); appearance: textfield; }
+.number input::-webkit-inner-spin-button { appearance: none; }
+footer { height: 34px; padding: 0 16px; gap: 16px; color: var(--muted); font-size: 12px; white-space: nowrap; border-top: 1px solid var(--line); flex: none; }
+footer .sep { height: 14px; }
+#context { max-width: 25vw; color: #d8cbff; }
+#help { padding: 0 4px; height: 26px; }
+dialog { padding: 22px; width: min(410px,92vw); max-height: 92dvh; color: var(--text); background: var(--panel); border: 1px solid #45464f; box-shadow: 0 15px 50px #0005; border-radius: 12px; }
+dialog::backdrop { background: #0b0a1080; }
+dialog h2 { font-size: 16px; }
+dialog p { line-height: 1.8; color: var(--soft); margin: 12px 0; overflow-wrap: anywhere; }
+#newName { width: 100%; height: 34px; padding: 0 9px; background: var(--deep); border: 1px solid var(--line); border-radius: 5px; margin-top: 18px; }
+.actions { margin-top: 18px; gap: 8px; flex-direction: row-reverse; }
+#guide { width: min(540px,92vw); }
+#guide form, .credits { display: flex; justify-content: space-between; }
+#guide dl { display: grid; grid-template-columns: auto 1fr; gap: 11px 18px; padding: 18px 0; border-block: 1px solid var(--line); }
+dd { margin: 0; color: var(--soft); }
+kbd { font: 12px "Segoe UI",sans-serif; background: var(--raised); border-radius: 4px; padding: 1px 5px; color: #dfd7f7; }
+.credits a { padding: 0; color: var(--accent); font-size: 12px; height: auto; }
+@media (max-height: 860px) {
+  header { height: 52px; }
+  .panelhead { height: 46px; }
+  #settings { gap: 8px; padding-bottom: 11px; }
+  #brushHeading, .selection { height: 37px; }
+  footer { height: 30px; }
+}
+@media (max-height: 800px) {
+  .dense .panelhead { height: 44px; }
+  .dense #brushHeading, .dense .selection { height: 34px; }
+  .dense #settings { gap: 6px; padding-bottom: 9px; }
+  .dense .seg button { height: 24px; }
+  .dense .property .seg button { height: 21px; }
+  .dense .property, .dense .number { min-height: 24px; }
+  .dense .number { height: 24px; }
+}
+@media (max-height: 460px) {
+  .tools { top: 64px; gap: 3px; }
+  .tools button { width: 30px; height: 30px; }
+  #welcome > .glyph, #welcome p { display: none; }
+  #welcome h1 { margin-bottom: 12px; }
+  .viewbar { top: 10px; }
+  .modelbar { bottom: 9px; }
+}
+@media (max-width: 1080px) {
+  header { gap: 8px; padding: 0 12px; }
+  .filebar { gap: 3px; }
+  .filebar button:not(.primary) { padding: 0 7px; }
+  .navigation { display: none; }
+}
+@media (max-width: 920px) {
+  .filebar button:not(.primary) span, .brand span { display: none; }
+  .filebar button:not(.primary) { width: 34px; }
+}
+@media (max-width: 740px) {
+  aside { position: absolute; z-index: 5; inset: 0 0 0 auto; box-shadow: -6px 0 22px #0003; }
+  footer { gap: 7px; padding: 0 9px; font-size: 11px; }
+  #help span { display: none; }
+}
+@media (max-width: 570px) {
+  header { padding: 0 7px; gap: 3px; height: 48px; }
+  header .sep, .brand strong, .filebar .primary span, #projectName .glyph, #totals, #totals + .sep { display: none; }
+  .brand { gap: 2px; }
+  .filebar .primary, .filebar button:not(.primary), .history button { padding: 0; width: 29px; height: 30px; }
+  .filebar .outline { margin: 0; }
+  #compass { width: 69px; height: 69px; }
+  .tools { left: 10px; }
+  .viewbar, .modelbar { left: 10px; }
+  #welcome { left: 48px; }
+  #hint { text-overflow: ellipsis; overflow: hidden; }
+}
+@media (max-width: 420px) {
+  #compass { display: none; }
+}

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nibelle 空间画布</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.bundle.js"></script>
+</head>
+<body>
+<header>
+  <button class="brand" id="projectMenu" aria-label="工程菜单" aria-expanded="false" aria-controls="files" title="工程菜单">
+    <svg class="logo" width="31" height="31" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#c9b8ff"/>
+      <path d="M6 24Q11 21 15 11Q16 9 17 12L16 23Q17 26 20 21L26 13Q29 10 29 13" stroke="#2c2146" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    </svg>
+    <strong>Nibelle</strong><span>空间画布</span><i data-icon="down"></i>
+  </button>
+  <nav class="menu" id="files" hidden>
+    <button id="newProject"><i data-icon="new"></i>新建空白工程</button>
+    <button id="openDemo" hidden><i data-icon="spark"></i>打开头部示例</button>
+    <button id="renameProject"><i data-icon="rename"></i>重命名工程</button>
+    <hr>
+    <button id="importCurves"><i data-icon="curve"></i>导入曲线图层</button>
+    <button id="removeModel"><i data-icon="box"></i>移除参考模型</button>
+    <hr>
+    <button id="instructions"><i data-icon="keyboard"></i>操作指南和快捷键<kbd>?</kbd></button>
+  </nav>
+  <div class="sep"></div>
+  <button id="projectName" title="重命名工程"><span>未命名工程</span><b hidden></b><i data-icon="rename"></i></button>
+  <div class="spacer"></div>
+  <div class="history">
+    <button id="undo" class="icon" title="撤销 (Ctrl Z)" disabled><i data-icon="undo"></i></button>
+    <button id="redo" class="icon" title="重做 (Ctrl Shift Z)" disabled><i data-icon="redo"></i></button>
+  </div>
+  <div class="sep"></div>
+  <div class="filebar">
+    <button id="importModel" title="导入模型 (GLB / OBJ)"><i data-icon="boxIn"></i><span>导入模型</span></button>
+    <button id="openProject" title="打开工程 (Ctrl O)"><i data-icon="folder"></i><span>打开工程</span></button>
+    <button id="exportCurves" class="outline" title="导出曲线 (仅图层数据)"><i data-icon="export"></i><span>导出曲线</span></button>
+    <button id="saveProject" class="primary" title="保存工程 (Ctrl S)"><i data-icon="save"></i><span>保存工程</span></button>
+  </div>
+  <input id="modelFile" type="file" accept=".glb,.obj" hidden>
+  <input id="projectFile" type="file" accept=".nib3d,.json" hidden>
+  <input id="curvesFile" type="file" accept=".json,.nib3d" hidden>
+</header>
+<main>
+  <section class="viewport" aria-label="空间画布">
+    <div id="stage"></div>
+    <div class="float viewbar">
+      <button id="views" aria-expanded="false" aria-controls="angles" title="切换视角"><i data-icon="box"></i><span>自由视角</span><i data-icon="down"></i></button>
+      <div class="sep"></div>
+      <button class="icon" id="fit" title="适应视窗 (F)"><i data-icon="fit"></i></button>
+      <div class="sep"></div>
+      <button id="showThickness" data-switch="thickness" title="显示厚度边 (D)" aria-pressed="true"><span><i data-icon="check"></i></span>厚度边</button>
+    </div>
+    <nav class="menu" id="angles" hidden>
+      <button data-view="front">前视图<kbd>1</kbd></button><button data-view="right">右视图<kbd>3</kbd></button><button data-view="top">顶视图<kbd>7</kbd></button>
+      <button data-view="back">后视图</button><button data-view="left">左视图</button><button data-view="bottom">底视图</button>
+      <hr><button data-view="three">斜视图<kbd>0</kbd></button>
+    </nav>
+    <div class="float tools" role="group" aria-label="画布工具">
+      <button class="icon" data-mode="edit" title="选择与编辑 (V)"><i data-icon="pointer"></i></button>
+      <button class="icon" data-mode="draw" title="矢量笔 (P)"><i data-icon="pen"></i></button>
+      <button class="icon" data-mode="orbit" title="旋转视角 (H)"><i data-icon="orbit"></i></button>
+      <hr>
+      <button class="icon" data-switch="grid" title="参考网格 (G)"><i data-icon="grid"></i></button>
+      <button class="icon" data-switch="xray" title="透视线稿 (X)"><i data-icon="xray"></i></button>
+    </div>
+    <svg id="compass" viewBox="-50 -50 100 100" role="group" aria-label="切换坐标轴视图"></svg>
+    <button class="icon float" id="showPanel" aria-label="展开图层面板" title="展开图层面板 (Tab)" hidden><i data-icon="sidebar"></i></button>
+    <div class="modelbar float">
+      <button id="modelLabel" title="导入参考模型"><i data-icon="box"></i><span>导入模型</span></button>
+      <div class="sep"></div>
+      <button class="icon" data-switch="modelVisible" title="显示模型 (M)"><i data-icon="eye"></i></button>
+      <button class="icon" data-switch="wireframe" title="显示模型线框 (W)"><i data-icon="mesh"></i></button>
+    </div>
+    <span id="zoom"></span>
+    <div id="welcome" hidden>
+      <i data-icon="blank"></i><h1>拖入参考模型</h1>
+      <p>GLB · OBJ</p>
+      <button id="browse" class="outline">选择本地文件</button>
+      <button id="freeDraw">直接在视平面绘制<i data-icon="right"></i></button>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <div id="drop" hidden>松开以导入模型、工程或曲线图层</div>
+  </section>
+  <aside id="panel">
+    <section class="layers">
+      <div class="panelhead">
+        <h2><i data-icon="layers"></i>图层</h2><span id="layerCount"></span>
+        <div class="spacer"></div>
+        <button class="icon" id="addLayer" title="新建图层"><i data-icon="layerPlus"></i></button>
+        <button id="addPiece" class="outline" title="在当前图层新建一片 (N)"><i data-icon="plus"></i>新建片</button>
+        <div class="sep"></div>
+        <button class="icon" id="hidePanel" title="收起图层面板 (Tab)"><i data-icon="sidebar"></i></button>
+      </div>
+      <div id="tree" role="group" aria-label="图层与片"></div>
+      <div class="selection">
+        <label id="colorLabel" title="更改当前图层颜色">
+          <input id="layerColor" type="color" aria-label="图层颜色"><span></span><i data-icon="down"></i>
+        </label>
+        <div class="spacer"></div>
+        <button class="icon" id="rename" title="重命名图层或片 (F2)"><i data-icon="rename"></i></button>
+        <button class="icon" id="remove" title="删除所选项 (Delete)"><i data-icon="trash"></i></button>
+      </div>
+    </section>
+    <section class="brush">
+      <button id="brushHeading" aria-expanded="true" aria-controls="settings"><i data-icon="pen"></i>矢量笔<div class="spacer"></div><i data-icon="down"></i></button>
+      <div id="settings">
+        <div class="seg" role="group" aria-label="边线角色">
+          <button data-role="A" title="画边线 A (A)">边线 A</button>
+          <button data-role="B" title="画边线 B (B)">边线 B</button>
+          <button data-role="T" title="画厚度边 (T)">厚度边</button>
+        </div>
+        <div class="property">
+          <span>落笔</span>
+          <div class="seg" role="group" aria-label="落笔模式">
+            <button data-surface="auto" title="贴着表面起笔，越过轮廓时平滑抬起，再沿视平面延伸">自动</button>
+            <button data-surface="surface" title="只在模型表面绘制">贴网格</button>
+            <button data-surface="plane" title="沿着与视窗平行的平面绘制">视平面</button>
+          </div>
+        </div>
+        <label class="property" id="offsetRow" title="相对模型最大尺寸的法线偏移">
+          <span>偏移</span>
+          <input type="range" min="-2" max="10" step=".05" data-value="offset" aria-label="表面偏移">
+          <span class="number"><input type="number" min="-2" max="10" step=".05" data-value="offset" aria-label="偏移数值">%</span>
+        </label>
+        <label class="property" id="depthRow" title="从模型中心沿视线向相机偏移，占最大尺寸的百分比">
+          <span>深度</span>
+          <input type="range" min="-100" max="100" step=".5" data-value="depth" aria-label="视平面深度">
+          <span class="number"><input type="number" min="-100" max="100" step=".5" data-value="depth" aria-label="深度数值">%</span>
+        </label>
+        <label class="property" title="调整新笔画的曲线拟合程度">
+          <span>平滑</span>
+          <input type="range" min="0" max="100" data-value="smoothing" aria-label="平滑程度">
+          <span class="number"><input type="number" min="0" max="100" data-value="smoothing" aria-label="平滑数值">%</span>
+        </label>
+        <label class="property" title="所有线条在屏幕上的显示宽度">
+          <span>线宽</span>
+          <input type="range" min=".5" max="8" step=".1" data-value="width" aria-label="显示线宽">
+          <span class="number"><input type="number" min=".5" max="8" step=".1" data-value="width" aria-label="线宽数值">px</span>
+        </label>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer>
+  <span id="context"></span><div class="sep"></div><span id="hint"></span>
+  <span class="navigation">右键旋转　中键平移　滚轮缩放</span>
+  <div class="spacer"></div>
+  <span id="totals"></span><div class="sep"></div>
+  <button id="help" title="操作指南和快捷键 (?)"><i data-icon="keyboard"></i><span>快捷键</span></button>
+</footer>
+<dialog id="guide">
+  <form method="dialog"><h2>操作指南</h2><button class="icon" title="关闭"><i data-icon="close"></i></button></form>
+  <p>一片由边线 A、边线 B 和独立的厚度边组成。用矢量笔从根部向末端连续拖动，松开后会自动切换到下一条待画的边。只记录空间贝塞尔曲线。</p>
+  <dl>
+    <dt>绘制与编辑</dt><dd><kbd>P</kbd> 矢量笔　<kbd>V</kbd> 选中曲线，拖动锚点或手柄</dd>
+    <dt>贴合网格</dt><dd>按住 <kbd>Ctrl</kbd> 拖动锚点，重新吸附到可见网格</dd>
+    <dt>新建片</dt><dd><kbd>N</kbd>　<kbd>A</kbd> <kbd>B</kbd> <kbd>T</kbd> 切换要画的边</dd>
+    <dt>更名与删除</dt><dd><kbd>F2</kbd> 重命名　<kbd>Del</kbd> 删除选中项</dd>
+    <dt>调整视角</dt><dd>右键或 Alt + 左键旋转，中键或 Shift + 右键平移</dd>
+    <dt>缩放与归位</dt><dd>滚轮缩放　<kbd>F</kbd> 适应视窗　<kbd>0</kbd> 斜视图</dd>
+    <dt>显示</dt><dd><kbd>G</kbd> 网格　<kbd>M</kbd> 模型　<kbd>W</kbd> 线框　<kbd>X</kbd> 透视线稿</dd>
+    <dt>厚度边</dt><dd><kbd>D</kbd> 切换厚度边的显示，隐藏时仍会保存和导出</dd>
+    <dt>工作区</dt><dd><kbd>Tab</kbd> 图层面板　<kbd>Esc</kbd> 取消当前笔画或编辑</dd>
+    <dt>工程</dt><dd>Ctrl + <kbd>O</kbd> 打开　Ctrl + <kbd>S</kbd> 保存　Ctrl + <kbd>Z</kbd> 撤销</dd>
+  </dl>
+  <p>“自动”允许笔迹离开网格后继续延伸。“视平面”以模型中心为零深度，正值向相机移动。偏移和深度都以模型最大尺寸为基准。</p>
+  <p>保存工程会包含模型。导出的曲线可从左上角工程菜单追加到其他工程，保持原空间坐标。文件在本地处理。</p>
+  <div class="credits"><a href="licenses/Nibelle-LICENSE.txt" target="_blank">Nibelle Studio · MIT</a><a href="licenses/three-LICENSE.txt" target="_blank">Three.js · MIT</a></div>
+</dialog>
+<dialog id="change">
+  <form method="dialog">
+    <h2></h2><p></p>
+    <input id="newName" type="text" maxlength="80" autocomplete="off" aria-label="新名称">
+    <div class="actions"><button class="primary" value="ok">确定</button><button value="cancel" formnovalidate>取消</button></div>
+  </form>
+</dialog>
+<div id="loading" hidden>正在载入…</div>
+</body>
+</html>
